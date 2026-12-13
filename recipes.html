@@ -77,8 +77,8 @@
   <p>Прости, високопротеинови и засищащи ястия — филтрирай по хранене и намери следващото си любимо блюдо.</p>
 
   <div class="filters" role="group" aria-label="Филтър по вид хранене">
-    <button type="button" data-filter="all" class="active" aria-pressed="true">Всички <span class="count">61</span></button>
-    <button type="button" data-filter="breakfast" aria-pressed="false">Закуска <span class="count">21</span></button>
+    <button type="button" data-filter="all" class="active" aria-pressed="true">Всички <span class="count">62</span></button>
+    <button type="button" data-filter="breakfast" aria-pressed="false">Закуска <span class="count">22</span></button>
     <button type="button" data-filter="lunch" aria-pressed="false">Обяд <span class="count">9</span></button>
     <button type="button" data-filter="dinner" aria-pressed="false">Вечеря <span class="count">11</span></button>
     <button type="button" data-filter="salad" aria-pressed="false">Салата <span class="count">3</span></button>
@@ -88,6 +88,23 @@
 
 <section class="section" style="padding-top:20px;">
   <div class="grid" id="recipe-grid">
+    <a class="card" data-cat="breakfast" href="recipe-mufini-kinoa-shunka-tikvichki.html">
+      <div class="card-img">
+        <span class="card-tag">Закуска</span>
+        <button type="button" class="cart-toggle" data-recipe-id="mufinikinoa" onclick="toggleCart('mufinikinoa', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <img src="images/placeholder.svg" class="is-placeholder" alt="Солени мъфини с киноа, шунка, кашкавал и тиквички до пресен магданоз" loading="lazy" decoding="async" width="700" height="525">
+      </div>
+      <div class="card-body">
+        <h3 class="display">Мъфини с киноа и шунка</h3>
+        <p>Солени мъфини от киноа, яйца, шунка, кашкавал и тиквичка — 12 броя по около 90 ккал и 9 г протеин, удобни за закуска и за из път.</p>
+        <div class="card-meta">
+          <span>⏱ 55 мин</span>
+          <span>🔥 88 ккал</span>
+        </div>
+      </div>
+    </a>
     <a class="card" data-cat="dinner" href="recipe-kinoa-kurkuma-praz-morkovi.html">
       <div class="card-img">
         <span class="card-tag">Основно</span>
@@ -1156,7 +1173,7 @@
     © 2026 Доказано Вкусно — Приготвено с грижа за твоето хранене.
   </div>
 </footer>
-<script src="assets/recipes-data.js?v=44d62578"></script>
+<script src="assets/recipes-data.js?v=f7f1fab8"></script>
 <script src="assets/site.js?v=4561552b"></script>
 </body>
 </html>
