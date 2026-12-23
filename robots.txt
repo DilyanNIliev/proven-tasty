@@ -1,5 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /admin.html
-
-Sitemap: https://dilyanniliev.github.io/proven-tasty/sitemap.xml

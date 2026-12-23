@@ -177,30 +177,25 @@
   };
 
   /* ---------- карти ---------- */
-  // същата структура като картичките от генератора: <article>, линк в заглавието
-  // и бутон извън линка
   function cardHtml(r) {
     var href = 'recipe-' + r.slug + '.html';
     var img = r.image || 'images/placeholder.svg';
     var imgCls = r.image ? '' : ' class="is-placeholder"';
-    var own = /^images\/recipes\//.test(r.image || '');
-    var name = r.cardTitle || r.title;
-    return '<article class="card' + (own ? ' has-photo' : '') + '" data-cat="' + esc(r.meal) + '">' +
+    return '<a class="card" data-cat="' + esc(r.meal) + '" href="' + esc(href) + '">' +
       '<div class="card-img">' +
         '<span class="card-tag">' + esc(r.badge) + '</span>' +
-        '<img src="' + esc(img) + '"' + imgCls + ' alt="' + esc(r.imageAlt || r.title) + '" loading="lazy" decoding="async" width="700" height="525">' +
-        (own ? '<span class="card-own" title="Снимката е от нашата кухня">Наша снимка</span>' : '') +
+        '<button type="button" class="cart-toggle" data-recipe-id="' + esc(r.id) + '" ' +
+          'onclick="toggleCart(\'' + esc(r.id) + '\', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">' +
+          '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
+        '</button>' +
+        '<img src="' + esc(img) + '"' + imgCls + ' alt="' + esc(r.imageAlt || r.title) + '" loading="lazy" decoding="async">' +
       '</div>' +
-      '<button type="button" class="cart-toggle" data-recipe-id="' + esc(r.id) + '" ' +
-        'onclick="toggleCart(\'' + esc(r.id) + '\', event)" aria-label="Добави „' + esc(name) + '“ в пазарския списък" title="Добави в списъка">' +
-        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>' +
-      '</button>' +
       '<div class="card-body">' +
-        '<h3 class="display"><a class="card-link" href="' + esc(href) + '">' + esc(name) + '</a></h3>' +
+        '<h3 class="display">' + esc(r.cardTitle || r.title) + '</h3>' +
         '<p>' + esc(r.excerpt) + '</p>' +
         '<div class="card-meta"><span>⏱ ' + esc(formatTime(r.time)) + '</span>' +
         (r.kcal ? '<span>🔥 ' + esc(r.kcal) + ' ккал</span>' : '') + '</div>' +
-      '</div></article>';
+      '</div></a>';
   }
   window.ptCardHtml = cardHtml;
 
@@ -416,22 +411,6 @@
     if (!main || !thumbs.length) return;
     thumbs.forEach(function (btn) {
       btn.addEventListener('click', function () {
-        var pic = main.parentNode && main.parentNode.tagName === 'PICTURE' ? main.parentNode : null;
-        var srcset = btn.getAttribute('data-srcset');
-        if (pic) {
-          var source = pic.querySelector('source');
-          if (srcset) {
-            if (!source) {
-              source = document.createElement('source');
-              source.type = 'image/webp';
-              source.sizes = '(max-width: 1188px) calc(100vw - 48px), 1140px';
-              pic.insertBefore(source, main);
-            }
-            source.srcset = srcset;
-          } else if (source) {
-            source.remove();
-          }
-        }
         main.src = btn.getAttribute('data-src');
         main.alt = btn.getAttribute('data-alt');
         main.classList.remove('is-placeholder');

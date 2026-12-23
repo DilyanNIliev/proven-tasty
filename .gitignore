@@ -1,3 +1,0 @@
-node_modules/
-# WebP копията се генерират при всеки билд (tools/build.mjs)
-images/recipes/r/
