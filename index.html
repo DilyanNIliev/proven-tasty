@@ -2,21 +2,32 @@
 <html lang="bg">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Доказано Вкусно</title>
 <meta name="description" content="Прости рецепти за чисто хранене — с точни съставки, ясни стъпки, калории на порция и автоматичен пазарски списък.">
+<link rel="canonical" href="https://dilyanniliev.github.io/proven-tasty/">
 <meta property="og:type" content="website">
+<meta property="og:locale" content="bg_BG">
 <meta property="og:site_name" content="Доказано Вкусно">
 <meta property="og:title" content="Доказано Вкусно">
 <meta property="og:description" content="Прости рецепти за чисто хранене — с точни съставки, ясни стъпки, калории на порция и автоматичен пазарски списък.">
+<meta property="og:url" content="https://dilyanniliev.github.io/proven-tasty/">
+<meta property="og:image" content="https://dilyanniliev.github.io/proven-tasty/images/recipes/marzeliva-banica-sirene.jpg">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Доказано Вкусно">
+<meta name="twitter:description" content="Прости рецепти за чисто хранене — с точни съставки, ясни стъпки, калории на порция и автоматичен пазарски списък.">
+<meta name="twitter:image" content="https://dilyanniliev.github.io/proven-tasty/images/recipes/marzeliva-banica-sirene.jpg">
 <meta name="theme-color" content="#2F4A3B">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='19' font-size='19'>🌿</text></svg>">
+<link rel="icon" href="images/icon.svg" type="image/svg+xml">
+<link rel="icon" href="images/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="images/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=0b664bb8">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Доказано Вкусно","description":"Прости рецепти за чисто хранене — с точни съставки, ясни стъпки, калории на порция и автоматичен пазарски списък.","inLanguage":"bg"}</script>
+<link rel="stylesheet" href="assets/site.css?v=ff7a002b">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Доказано Вкусно","description":"Прости рецепти за чисто хранене — с точни съставки, ясни стъпки, калории на порция и автоматичен пазарски списък.","inLanguage":"bg","url":"https://dilyanniliev.github.io/proven-tasty/","potentialAction":{"@type":"SearchAction","target":"https://dilyanniliev.github.io/proven-tasty/search.html?q={search_term_string}","query-input":"required name=search_term_string"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"Доказано Вкусно","url":"https://dilyanniliev.github.io/proven-tasty/","logo":"https://dilyanniliev.github.io/proven-tasty/images/icon-512.png"}</script>
 
 </head>
 <body>
@@ -82,10 +93,11 @@
       <a href="#story" class="btn btn-ghost">Прочети моята история</a>
     </div>
   </div>
-  <div class="hero-art">
-    <img src="https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=900&q=80" alt="Сьомга с яйца и сладък картоф">
+  <a class="hero-art" href="recipe-marzeliva-banica-sirene.html">
+    <picture><source type="image/webp" srcset="images/recipes/r/marzeliva-banica-sirene-480.webp 480w, images/recipes/r/marzeliva-banica-sirene-800.webp 800w, images/recipes/r/marzeliva-banica-sirene-1200.webp 1200w, images/recipes/r/marzeliva-banica-sirene-1400.webp 1400w" sizes="(max-width: 900px) calc(100vw - 48px), 540px"><img src="images/recipes/marzeliva-banica-sirene.jpg" alt="Две парчета домашна мързелива баница със сирене със златиста коричка в бяла чиния" fetchpriority="high" decoding="async" width="900" height="900"></picture>
     <div class="frame"></div>
-  </div>
+    <span class="hero-badge">От нашата кухня: Мързелива баница със сирене</span>
+  </a>
 </section>
 
 <section class="section" id="story">
@@ -119,108 +131,114 @@
   </div>
 
   <div class="grid">
-    <a class="card" data-cat="breakfast" href="recipe-mufini-kinoa-shunka-tikvichki.html">
+    <article class="card has-photo" data-cat="breakfast">
       <div class="card-img">
         <span class="card-tag">Закуска</span>
-        <button type="button" class="cart-toggle" data-recipe-id="mufinikinoa" onclick="toggleCart('mufinikinoa', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-        <img src="images/placeholder.svg" class="is-placeholder" alt="Солени мъфини с киноа, шунка, кашкавал и тиквички до пресен магданоз" loading="lazy" decoding="async" width="700" height="525">
+        <picture><source type="image/webp" srcset="images/recipes/r/marzeliva-banica-sirene-480.webp 480w, images/recipes/r/marzeliva-banica-sirene-800.webp 800w, images/recipes/r/marzeliva-banica-sirene-1200.webp 1200w, images/recipes/r/marzeliva-banica-sirene-1400.webp 1400w" sizes="(max-width: 640px) calc(100vw - 48px), (max-width: 1000px) 46vw, 360px"><img src="images/recipes/marzeliva-banica-sirene.jpg" alt="Две парчета домашна мързелива баница със сирене със златиста коричка в бяла чиния" loading="lazy" decoding="async" width="700" height="525"></picture>
+        <span class="card-own" title="Снимката е от нашата кухня">Наша снимка</span>
       </div>
+      <button type="button" class="cart-toggle" data-recipe-id="marzelivabanica" onclick="toggleCart('marzelivabanica', event)" aria-label="Добави „Мързелива баница със сирене“ в пазарския списък" title="Добави в списъка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
       <div class="card-body">
-        <h3 class="display">Мъфини с киноа и шунка</h3>
+        <h3 class="display"><a class="card-link" href="recipe-marzeliva-banica-sirene.html">Мързелива баница със сирене</a></h3>
+        <p>Баница без точене и без кори — тесто от яйца, кисело мляко и брашно с натрошено сирене, изпечено до златисто за половин час.</p>
+        <div class="card-meta">
+          <span>⏱ 30 мин</span>
+          <span>🔥 460 ккал</span>
+        </div>
+      </div>
+    </article>
+    <article class="card" data-cat="breakfast">
+      <div class="card-img">
+        <span class="card-tag">Закуска</span>
+        <img src="images/placeholder.svg" class="is-placeholder" alt="Солени мъфини с киноа, шунка, кашкавал и тиквички до пресен магданоз" loading="lazy" decoding="async" width="700" height="525">
+        
+      </div>
+      <button type="button" class="cart-toggle" data-recipe-id="mufinikinoa" onclick="toggleCart('mufinikinoa', event)" aria-label="Добави „Мъфини с киноа и шунка“ в пазарския списък" title="Добави в списъка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+      <div class="card-body">
+        <h3 class="display"><a class="card-link" href="recipe-mufini-kinoa-shunka-tikvichki.html">Мъфини с киноа и шунка</a></h3>
         <p>Солени мъфини от киноа, яйца, шунка, кашкавал и тиквичка — 12 броя по около 90 ккал и 9 г протеин, удобни за закуска и за из път.</p>
         <div class="card-meta">
           <span>⏱ 55 мин</span>
           <span>🔥 88 ккал</span>
         </div>
       </div>
-    </a>
-    <a class="card" data-cat="dinner" href="recipe-kinoa-kurkuma-praz-morkovi.html">
+    </article>
+    <article class="card" data-cat="dinner">
       <div class="card-img">
         <span class="card-tag">Основно</span>
-        <button type="button" class="cart-toggle" data-recipe-id="kinoakurkuma" onclick="toggleCart('kinoakurkuma', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
         <img src="images/placeholder.svg" class="is-placeholder" alt="Златиста киноа с куркума, праз и настъргани моркови в купа" loading="lazy" decoding="async" width="700" height="525">
+        
       </div>
+      <button type="button" class="cart-toggle" data-recipe-id="kinoakurkuma" onclick="toggleCart('kinoakurkuma', event)" aria-label="Добави „Киноа с куркума и праз“ в пазарския списък" title="Добави в списъка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
       <div class="card-body">
-        <h3 class="display">Киноа с куркума и праз</h3>
+        <h3 class="display"><a class="card-link" href="recipe-kinoa-kurkuma-praz-morkovi.html">Киноа с куркума и праз</a></h3>
         <p>Златиста киноа с куркума и къри, смесена с леко задушени праз и моркови — постно основно ястие или гарнитура вместо ориз.</p>
         <div class="card-meta">
           <span>⏱ 30 мин</span>
           <span>🔥 257 ккал</span>
         </div>
       </div>
-    </a>
-    <a class="card" data-cat="salad" href="recipe-salata-kinoa-magdanoz-domat.html">
+    </article>
+    <article class="card" data-cat="salad">
       <div class="card-img">
         <span class="card-tag">Салата</span>
-        <button type="button" class="cart-toggle" data-recipe-id="kinoatabule" onclick="toggleCart('kinoatabule', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
         <img src="images/placeholder.svg" class="is-placeholder" alt="Салата с киноа, ситно нарязан магданоз и домат в купа" loading="lazy" decoding="async" width="700" height="525">
+        
       </div>
+      <button type="button" class="cart-toggle" data-recipe-id="kinoatabule" onclick="toggleCart('kinoatabule', event)" aria-label="Добави „Салата с киноа и магданоз“ в пазарския списък" title="Добави в списъка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
       <div class="card-body">
-        <h3 class="display">Салата с киноа и магданоз</h3>
+        <h3 class="display"><a class="card-link" href="recipe-salata-kinoa-magdanoz-domat.html">Салата с киноа и магданоз</a></h3>
         <p>Свежа салата в стил табуле, но с киноа вместо булгур: много магданоз, домат, лук, лимон и зехтин.</p>
         <div class="card-meta">
           <span>⏱ 30 мин</span>
           <span>🔥 158 ккал</span>
         </div>
       </div>
-    </a>
-    <a class="card" data-cat="lunch" href="recipe-topla-kinoa-brokoli-zelen-bob.html">
+    </article>
+    <article class="card" data-cat="lunch">
       <div class="card-img">
         <span class="card-tag">Постно</span>
-        <button type="button" class="cart-toggle" data-recipe-id="kinoabrokoli" onclick="toggleCart('kinoabrokoli', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
         <img src="images/placeholder.svg" class="is-placeholder" alt="Топла киноа с броколи, зелен боб и лимон в бяла чиния" loading="lazy" decoding="async" width="700" height="525">
+        
       </div>
+      <button type="button" class="cart-toggle" data-recipe-id="kinoabrokoli" onclick="toggleCart('kinoabrokoli', event)" aria-label="Добави „Топла киноа с броколи и зелен боб“ в пазарския списък" title="Добави в списъка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
       <div class="card-body">
-        <h3 class="display">Топла киноа с броколи и зелен боб</h3>
+        <h3 class="display"><a class="card-link" href="recipe-topla-kinoa-brokoli-zelen-bob.html">Топла киноа с броколи и зелен боб</a></h3>
         <p>Ронлива киноа със задушени броколи и зелен боб, освежена с лимонова кора, мента и зехтин — топло постно ястие за около 30 минути.</p>
         <div class="card-meta">
           <span>⏱ 30 мин</span>
           <span>🔥 251 ккал</span>
         </div>
       </div>
-    </a>
-    <a class="card" data-cat="breakfast" href="recipe-napitka-imunitet-citrusi-dzhindzhifil.html">
+    </article>
+    <article class="card" data-cat="breakfast">
       <div class="card-img">
         <span class="card-tag">Напитка</span>
-        <button type="button" class="cart-toggle" data-recipe-id="napitkaimunitet" onclick="toggleCart('napitkaimunitet', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
         <img src="images/placeholder.svg" class="is-placeholder" alt="Чаша топла цитрусова напитка с джинджифил и куркума до замразени кубчета" loading="lazy" decoding="async" width="700" height="525">
+        
       </div>
+      <button type="button" class="cart-toggle" data-recipe-id="napitkaimunitet" onclick="toggleCart('napitkaimunitet', event)" aria-label="Добави „Напитка за имунитет“ в пазарския списък" title="Добави в списъка">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
       <div class="card-body">
-        <h3 class="display">Напитка за имунитет</h3>
+        <h3 class="display"><a class="card-link" href="recipe-napitka-imunitet-citrusi-dzhindzhifil.html">Напитка за имунитет</a></h3>
         <p>Замразени кубчета от портокал, грейфрут, лимон, джинджифил, куркума и мед — пускаш две в чаша гореща вода и сутрешната зимна напитка е готова.</p>
         <div class="card-meta">
           <span>⏱ 4 ч 10 мин</span>
           <span>🔥 31 ккал</span>
         </div>
       </div>
-    </a>
-    <a class="card" data-cat="dessert" href="recipe-kurabiyki.html">
-      <div class="card-img">
-        <span class="card-tag">Десерт</span>
-        <button type="button" class="cart-toggle" data-recipe-id="kurabiyki" onclick="toggleCart('kurabiyki', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-        </button>
-        <img src="images/placeholder.svg" class="is-placeholder" alt="Златисти домашни курабийки с кисело мляко, наредени на хартия за печене" loading="lazy" decoding="async" width="700" height="525">
-      </div>
-      <div class="card-body">
-        <h3 class="display">Курабийки</h3>
-        <p>Меки домашни курабийки с кисело мляко, ванилия и лимонова кора — тесто без миксер, изпечено до златисто за четвърт час.</p>
-        <div class="card-meta">
-          <span>⏱ 45 мин</span>
-          <span>🔥 168 ккал</span>
-        </div>
-      </div>
-    </a>
+    </article>
   </div>
 </section>
 
@@ -252,7 +270,7 @@
     © 2026 Доказано Вкусно — Приготвено с грижа за твоето хранене.
   </div>
 </footer>
-<script src="assets/recipes-data.js?v=f7f1fab8"></script>
-<script src="assets/site.js?v=4561552b"></script>
+<script src="assets/recipes-data.js?v=f1cdd14f"></script>
+<script src="assets/site.js?v=2ed57a66"></script>
 </body>
 </html>

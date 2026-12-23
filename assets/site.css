@@ -209,7 +209,9 @@ header.scrolled{ box-shadow: 0 6px 20px -12px rgba(43,42,34,.35); background: rg
   position:relative; aspect-ratio: 1/1; border-radius: var(--radius);
   overflow:hidden; box-shadow: var(--shadow-lg);
 }
-.hero-art img{ width:100%; height:100%; object-fit:cover; display:block; }
+.hero-art img{ width:100%; height:100%; object-fit:cover; display:block; transition: transform .8s var(--ease); }
+a.hero-art{ display:block; color:inherit; text-decoration:none; }
+a.hero-art:hover img{ transform: scale(1.03); }
 .hero-art .frame{ position:absolute; inset:14px; border:1px solid rgba(251,248,241,0.6); pointer-events:none; }
 .hero-badge{
   position:absolute; bottom:18px; left:18px;
@@ -217,7 +219,9 @@ header.scrolled{ box-shadow: 0 6px 20px -12px rgba(43,42,34,.35); background: rg
   border-radius:2px; font-size:0.78rem; letter-spacing:1px;
   color:var(--forest); text-transform:uppercase;
   box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+  max-width: calc(100% - 36px);
 }
+@media (max-width: 640px){ .hero-badge{ font-size:0.68rem; padding:8px 12px; bottom:12px; left:12px; max-width: calc(100% - 24px); } }
 
 .btn{
   display:inline-flex; align-items:center; justify-content:center; gap:8px;
@@ -258,6 +262,8 @@ header.scrolled{ box-shadow: 0 6px 20px -12px rgba(43,42,34,.35); background: rg
   font-size: clamp(2rem, 4vw, 2.8rem); font-weight:600; line-height:1.15;
 }
 .page-header p{ margin-top:14px; color:var(--muted); max-width:56ch; margin-inline:auto; }
+.page-header p.recipe-dateline{ margin-top:12px; font-size:0.8rem; letter-spacing:0.6px; color:var(--forest-dim); }
+.recipe-dateline span{ color:var(--clay); }
 
 /* ==========================================================================
    КАРТИ С РЕЦЕПТИ
@@ -276,6 +282,21 @@ a.card{ text-decoration:none; color:inherit; }
 .card:hover{ transform: translateY(-6px); box-shadow: var(--shadow-md); border-color:var(--gold); }
 .card-img{ position:relative; aspect-ratio: 4/3; overflow:hidden; background:var(--line-soft); }
 .card-img img{ width:100%; height:100%; object-fit:cover; display:block; transition: transform .6s var(--ease); }
+/* <picture> с WebP копия заема мястото на снимката изцяло */
+.card-img picture, .recipe-hero-img picture, .hero-art picture, .gallery-thumb picture{ display:block; width:100%; height:100%; }
+/* линкът е в заглавието, но покрива цялата картичка */
+.card-link{ color:inherit; text-decoration:none; }
+.card-link::after{ content:""; position:absolute; inset:0; z-index:1; }
+.card:focus-within{ outline:2px solid var(--clay); outline-offset:3px; }
+.card-link:focus-visible{ outline:none; }
+/* знак за собствена снимка */
+.card-own{
+  position:absolute; left:12px; bottom:12px; z-index:2;
+  background:rgba(251,248,241,0.94); color:var(--clay);
+  font-size:0.66rem; letter-spacing:1.2px; text-transform:uppercase; font-weight:500;
+  padding:5px 9px; border-radius:2px; border:1px solid rgba(182,90,38,0.35);
+}
+.card-own::before{ content:"📷 "; letter-spacing:0; }
 /* рецепта без своя снимка — заместителят се вижда цял */
 img.is-placeholder{ object-fit:contain !important; background:var(--cream-2); transform:none !important; }
 .card:hover .card-img img{ transform: scale(1.06); }
@@ -752,4 +773,15 @@ footer{
   .recipe-hero-img{ box-shadow:none; aspect-ratio:16/9; }
   .two-col{ grid-template-columns:1fr 1fr; }
   a[href]::after{ content:""; }
+}
+
+/* ==========================================================================
+   ТЕЛЕФОН — по-компактни картички
+   ========================================================================== */
+@media (max-width: 640px){
+  .grid{ gap:18px; }
+  .card-img{ aspect-ratio: 16/10; }
+  .card-body{ padding:16px 16px 18px; }
+  .card-body h3{ font-size:1.12rem; }
+  .card:hover{ transform:none; }
 }
