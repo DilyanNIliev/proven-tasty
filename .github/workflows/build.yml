@@ -28,6 +28,10 @@ jobs:
         with:
           node-version: '20'
 
+      # sharp прави по-малките WebP копия на снимките (за бързо зареждане на телефон)
+      - name: Инсталирай обработката на снимки
+        run: npm install --no-save --no-package-lock sharp@0.33.5
+
       - name: Генерирай страниците
         run: node tools/build.mjs
 
