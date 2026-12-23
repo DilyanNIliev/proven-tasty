@@ -24,21 +24,11 @@ const write = (p, s) => {
 };
 
 const site = readJSON('data/site.json');
-const BASE = (site.url || '').replace(/\/$/, '');
-/** Пълен адрес за canonical, sitemap и structured data; без домейн — празно. */
-const absUrl = (p) => (BASE && p ? (/^https?:/.test(p) ? p : `${BASE}/${p === 'index.html' ? '' : p}`) : '');
-
-/** Рецепта със собствена снимка (качена в images/recipes/), а не от фотобанка или заместител. */
-const hasOwnPhoto = (r) => /^images\/recipes\//.test(r.image || '');
-
-// Първо рецептите със собствена снимка, после останалите; във всяка група
-// най-новите първи, а при еднаква дата по-късно добавената се води по-нова.
+// Най-новите първи; при еднаква дата по-късно добавената рецепта се води по-нова.
 const recipes = readJSON('data/recipes.json')
   .map((r, i) => ({ r, i }))
   .filter(({ r }) => r.published !== false)
-  .sort((a, b) =>
-    Number(hasOwnPhoto(b.r)) - Number(hasOwnPhoto(a.r)) ||
-    String(b.r.date).localeCompare(String(a.r.date)) || b.i - a.i)
+  .sort((a, b) => String(b.r.date).localeCompare(String(a.r.date)) || b.i - a.i)
   .map(({ r }) => r);
 const articles = readJSON('data/articles.json').filter((a) => a.published !== false);
 
@@ -67,80 +57,6 @@ const heroImage = (r) => r.hero || r.image || PLACEHOLDER;
 /** Заместителят се показва цял, вместо да се отреже при различните пропорции. */
 const imgClass = (src) => (src === PLACEHOLDER ? ' class="is-placeholder"' : '');
 
-/* ---------- адаптивни снимки ----------
-   За всяка собствена снимка генераторът прави по-малки WebP копия в
-   images/recipes/r/ (480, 800 и 1200 px широки), за да не тегли телефонът
-   снимка от 1400 px за картичка от 350 px. Нужен е пакетът sharp — в GitHub
-   Actions се инсталира автоматично. Без него страниците ползват оригинала. */
-const VARIANT_WIDTHS = [480, 800, 1200];
-const VARIANT_DIR = 'images/recipes/r';
-const variants = new Map(); // src → [{ w, file }]
-
-async function buildImageVariants() {
-  let sharp;
-  try { sharp = (await import('sharp')).default; }
-  catch { console.log('  (без sharp — снимките остават само в оригиналния размер)'); return; }
-  const dir = path.join(ROOT, 'images/recipes');
-  if (!fs.existsSync(dir)) return;
-  const sources = fs.readdirSync(dir).filter((f) => /\.(jpe?g|png|webp)$/i.test(f));
-  fs.mkdirSync(path.join(ROOT, VARIANT_DIR), { recursive: true });
-  const keep = new Set();
-  for (const f of sources) {
-    const src = `images/recipes/${f}`;
-    const full = path.join(ROOT, src);
-    const { width = 0 } = await sharp(full).metadata();
-    const list = [];
-    for (const w of VARIANT_WIDTHS) {
-      if (w >= width) continue;
-      const file = `${VARIANT_DIR}/${f.replace(/\.[^.]+$/, '')}-${w}.webp`;
-      keep.add(path.basename(file));
-      const out = path.join(ROOT, file);
-      if (!fs.existsSync(out) || fs.statSync(out).mtimeMs < fs.statSync(full).mtimeMs) {
-        await sharp(full).rotate().resize({ width: w }).webp({ quality: 78 }).toFile(out);
-      }
-      list.push({ w, file });
-    }
-    // и самият оригинал като WebP, за най-широките екрани
-    const fullWebp = `${VARIANT_DIR}/${f.replace(/\.[^.]+$/, '')}-${width}.webp`;
-    keep.add(path.basename(fullWebp));
-    const outFull = path.join(ROOT, fullWebp);
-    if (!fs.existsSync(outFull) || fs.statSync(outFull).mtimeMs < fs.statSync(full).mtimeMs) {
-      await sharp(full).rotate().webp({ quality: 80 }).toFile(outFull);
-    }
-    list.push({ w: width, file: fullWebp });
-    variants.set(src, list);
-  }
-  // махаме копия на изтрити снимки
-  for (const f of fs.readdirSync(path.join(ROOT, VARIANT_DIR))) {
-    if (!keep.has(f)) fs.unlinkSync(path.join(ROOT, VARIANT_DIR, f));
-  }
-}
-
-/**
- * <img> или <picture> с WebP копия, ако ги има.
- * opts: { alt, cls, sizes, width, height, eager, extra }
- */
-function pictureTag(src, opts) {
-  const { alt = '', sizes = '100vw', width, height, eager = false, extra = '' } = opts;
-  const cls = src === PLACEHOLDER ? ' class="is-placeholder"' : '';
-  const loading = eager ? ' fetchpriority="high"' : ' loading="lazy"';
-  const img = `<img src="${esc(src)}"${cls} alt="${esc(alt)}"${loading} decoding="async" width="${width}" height="${height}"${extra}>`;
-  const list = variants.get(src);
-  if (!list || !list.length) return img;
-  const srcset = list.map((v) => `${v.file} ${v.w}w`).join(', ');
-  return `<picture><source type="image/webp" srcset="${esc(srcset)}" sizes="${esc(sizes)}">${img}</picture>`;
-}
-const webpSrcset = (src) => (variants.get(src) || []).map((v) => `${v.file} ${v.w}w`).join(', ');
-
-const CARD_SIZES = '(max-width: 640px) calc(100vw - 48px), (max-width: 1000px) 46vw, 360px';
-const HERO_SIZES = '(max-width: 1188px) calc(100vw - 48px), 1140px';
-
-const MONTHS = ['януари', 'февруари', 'март', 'април', 'май', 'юни', 'юли', 'август', 'септември', 'октомври', 'ноември', 'декември'];
-function formatDate(iso) {
-  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso || '');
-  return m ? `${Number(m[3])} ${MONTHS[Number(m[2]) - 1]} ${m[1]}` : '';
-}
-
 function formatTime(min) {
   if (!min) return '';
   if (min < 60) return `${min} мин`;
@@ -159,41 +75,37 @@ function isoDuration(min) {
    ЧАСТИ ОТ СТРАНИЦАТА
    ========================================================================== */
 
-function head({ title, description, canonical, image, imageAlt, type = 'website', published, robots, jsonld = [], extraHead = '' }) {
+function head({ title, description, canonical, image, jsonld = [], extraHead = '' }) {
   const fullTitle = title === site.name ? title : `${title} — ${site.name}`;
-  const url = absUrl(canonical);
-  // og:image трябва да е пълен адрес — без домейн просто пропускаме тага
-  const ogImage = image && image !== PLACEHOLDER ? absUrl(image) : '';
+  const slug = canonical === 'index.html' ? '' : canonical;
+  const url = site.url ? site.url.replace(/\/$/, '') + '/' + slug : '';
+  const img = image || '';
+  // og:image трябва да е пълен адрес — при относителна снимка без зададен
+  // домейн просто пропускаме тага, вместо да пишем невалиден адрес
+  const relative = img && !/^https?:/.test(img);
+  const ogImage = relative
+    ? (site.url ? site.url.replace(/\/$/, '') + '/' + img : '')
+    : img;
 
   return `<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>${esc(fullTitle)}</title>
 <meta name="description" content="${esc(description)}">
-${robots ? `<meta name="robots" content="${esc(robots)}">` : ''}
 ${url ? `<link rel="canonical" href="${esc(url)}">` : ''}
-<meta property="og:type" content="${type}">
-<meta property="og:locale" content="bg_BG">
+<meta property="og:type" content="website">
 <meta property="og:site_name" content="${esc(site.name)}">
 <meta property="og:title" content="${esc(fullTitle)}">
 <meta property="og:description" content="${esc(description)}">
 ${url ? `<meta property="og:url" content="${esc(url)}">` : ''}
 ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : ''}
-${ogImage && imageAlt ? `<meta property="og:image:alt" content="${esc(imageAlt)}">` : ''}
-${published ? `<meta property="article:published_time" content="${esc(published)}">` : ''}
-<meta name="twitter:card" content="${ogImage ? 'summary_large_image' : 'summary'}">
-<meta name="twitter:title" content="${esc(fullTitle)}">
-<meta name="twitter:description" content="${esc(description)}">
-${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">` : ''}
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#2F4A3B">
-<link rel="icon" href="images/icon.svg" type="image/svg+xml">
-<link rel="icon" href="images/icon-192.png" type="image/png" sizes="192x192">
-<link rel="apple-touch-icon" href="images/icon-180.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><text y='19' font-size='19'>🌿</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="${asset('assets/site.css')}">
-${jsonld.filter(Boolean).map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
+${jsonld.map((o) => `<script type="application/ld+json">${JSON.stringify(o)}</script>`).join('\n')}
 ${site.gaMeasurementId ? `<script>window.PT_GA_ID='${site.gaMeasurementId}';window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('consent','default',{ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied',analytics_storage:'denied'});gtag('js',new Date());gtag('config','${site.gaMeasurementId}');</script>` : ''}
 ${site.adsenseClient ? `<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${site.adsenseClient}" crossorigin="anonymous"></script>` : ''}
 ${extraHead}`.replace(/\n{2,}/g, '\n');
@@ -303,11 +215,11 @@ function contactBlock() {
 }
 
 /** Обвива съдържанието в пълна HTML страница. */
-function page({ title, description, canonical, image, imageAlt, type, published, robots, active, body, jsonld, extraHead, showCta = true }) {
+function page({ title, description, canonical, image, active, body, jsonld, extraHead, showCta = true }) {
   return `<!DOCTYPE html>
 <html lang="${site.lang}">
 <head>
-${head({ title, description, canonical, image, imageAlt, type, published, robots, jsonld, extraHead })}
+${head({ title, description, canonical, image, jsonld, extraHead })}
 </head>
 <body>
 ${header(active)}
@@ -326,65 +238,38 @@ ${scripts()}
    КАРТИ И МРЕЖИ
    ========================================================================== */
 
-// Картичката е <article>; линкът е в заглавието и чрез ::after покрива цялата
-// картичка, а бутонът за пазарския списък е извън линка (бутон в <a> е невалиден HTML).
-function recipeCard(r, { eager = false } = {}) {
-  const own = hasOwnPhoto(r);
-  return `    <article class="card${own ? ' has-photo' : ''}" data-cat="${esc(r.meal)}">
+function recipeCard(r) {
+  return `    <a class="card" data-cat="${esc(r.meal)}" href="${esc(recipeHref(r))}">
       <div class="card-img">
         <span class="card-tag">${esc(r.badge)}</span>
-        ${pictureTag(cardImage(r), { alt: r.imageAlt || r.title, sizes: CARD_SIZES, width: 700, height: 525, eager })}
-        ${own ? '<span class="card-own" title="Снимката е от нашата кухня">Наша снимка</span>' : ''}
+        <button type="button" class="cart-toggle" data-recipe-id="${esc(r.id)}" onclick="toggleCart('${esc(r.id)}', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <img src="${esc(cardImage(r))}"${imgClass(cardImage(r))} alt="${esc(r.imageAlt || r.title)}" loading="lazy" decoding="async" width="700" height="525">
       </div>
-      <button type="button" class="cart-toggle" data-recipe-id="${esc(r.id)}" onclick="toggleCart('${esc(r.id)}', event)" aria-label="Добави „${esc(r.cardTitle || r.title)}“ в пазарския списък" title="Добави в списъка">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
-      </button>
       <div class="card-body">
-        <h3 class="display"><a class="card-link" href="${esc(recipeHref(r))}">${esc(r.cardTitle || r.title)}</a></h3>
+        <h3 class="display">${esc(r.cardTitle || r.title)}</h3>
         <p>${esc(r.excerpt)}</p>
         <div class="card-meta">
           <span>⏱ ${esc(formatTime(r.time))}</span>
           ${r.kcal ? `<span>🔥 ${esc(r.kcal)} ккал</span>` : ''}
         </div>
       </div>
-    </article>`;
+    </a>`;
 }
 
 function articleCard(a) {
-  return `    <article class="card">
+  return `    <a class="card" href="${esc(a.href)}">
       <div class="card-img">
         <span class="card-tag article">Статия</span>
         <img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy" decoding="async" width="700" height="525">
       </div>
       <div class="card-body">
-        <h3 class="display"><a class="card-link" href="${esc(a.href)}">${esc(a.title)}</a></h3>
+        <h3 class="display">${esc(a.title)}</h3>
         <p>${esc(a.excerpt)}</p>
         <div class="card-meta"><span>📖 ${esc(a.readTime || '5 мин четене')}</span></div>
       </div>
-    </article>`;
-}
-
-/** Списък от рецепти за structured data (ItemList) — Google го ползва за въртележки. */
-function itemListJsonLd(list) {
-  if (!BASE || !list.length) return null;
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'ItemList',
-    itemListElement: list.map((r, i) => ({ '@type': 'ListItem', position: i + 1, url: absUrl(recipeHref(r)) })),
-  };
-}
-
-/** Голямата снимка на началната страница: последната рецепта със собствена снимка. */
-function heroArt() {
-  const r = recipes.find(hasOwnPhoto);
-  if (!r) {
-    return `<div class="hero-art"><img src="${PLACEHOLDER}" class="is-placeholder" alt="" width="900" height="900"><div class="frame"></div></div>`;
-  }
-  return `<a class="hero-art" href="${esc(recipeHref(r))}">
-    ${pictureTag(r.image, { alt: r.imageAlt || r.title, sizes: '(max-width: 900px) calc(100vw - 48px), 540px', width: 900, height: 900, eager: true })}
-    <div class="frame"></div>
-    <span class="hero-badge">От нашата кухня: ${esc(r.cardTitle || r.title)}</span>
-  </a>`;
+    </a>`;
 }
 
 function emptyState(text) {
@@ -408,7 +293,7 @@ function expandPlaceholders(html) {
     }
 
     const inner = list.length
-      ? list.map((r, i) => recipeCard(r, { eager: i === 0 && get('eager') !== 'false' })).join('\n')
+      ? list.map(recipeCard).join('\n')
       : emptyState('Скоро тук ще има рецепти. Ако имаш любима рецепта, <a href="contact.html">пиши ми</a> и ще я добавя.');
     return `<div class="grid"${idAttr}>\n${inner}\n  </div>`;
   });
@@ -426,7 +311,6 @@ function expandPlaceholders(html) {
     return `<div class="filters" role="group" aria-label="Филтър по вид хранене">\n${btns}\n  </div>`;
   });
 
-  html = html.replace(/<!--PT:HERO-->/g, () => heroArt());
   html = html.replace(/<!--PT:AD(?:\s+slot="([^"]*)")?-->/g, (_, slot) => adSlot(slot));
   html = html.replace(/<!--PT:CONTACT-->/g, () => contactBlock());
   return html;
@@ -455,38 +339,27 @@ function relatedRecipes(r) {
   return pool.slice(0, 3);
 }
 
-const MEAL_CATEGORY = { breakfast: 'Закуска', lunch: 'Основно ястие', dinner: 'Основно ястие', salad: 'Салата', dessert: 'Десерт' };
-
 function recipeJsonLd(r) {
-  const url = absUrl(recipeHref(r)) || undefined;
-  const images = [r.hero || r.image, ...galleryImages(r).map((g) => g.src)]
-    .filter((src) => src && src !== PLACEHOLDER)
-    .map((src) => absUrl(src) || src);
-  const grams = (v) => (v ? String(v).replace(/\s*г$/, ' g') : undefined);
+  const url = site.url ? site.url.replace(/\/$/, '') + '/' + recipeHref(r) : undefined;
   return {
     '@context': 'https://schema.org',
     '@type': 'Recipe',
     name: r.title,
     description: r.lead || r.excerpt,
-    image: images.length ? images : undefined,
-    author: { '@type': 'Organization', name: site.author, url: BASE || undefined },
-    publisher: { '@type': 'Organization', name: site.name, url: BASE || undefined },
+    image: [r.hero || r.image, ...galleryImages(r).map((g) => g.src)].filter(Boolean),
+    author: { '@type': 'Organization', name: site.author },
     datePublished: r.date,
     inLanguage: site.lang,
-    recipeCategory: MEAL_CATEGORY[r.meal] || r.badge,
+    recipeCategory: r.badge,
     keywords: r.keywords,
-    recipeYield: [String(r.servings), `${r.servings} порции`],
+    recipeYield: `${r.servings} порции`,
     totalTime: isoDuration(r.time),
     url,
-    mainEntityOfPage: url,
     nutrition: r.kcal
-      ? { '@type': 'NutritionInformation', servingSize: '1 порция', calories: `${r.kcal} kcal`, ...(r.protein ? { proteinContent: grams(r.protein) } : {}) }
+      ? { '@type': 'NutritionInformation', calories: `${r.kcal} kcal`, ...(r.protein ? { proteinContent: r.protein } : {}) }
       : undefined,
     recipeIngredient: (r.ingredients || []).filter((i) => !i.section).map((i) => i.text),
-    recipeInstructions: (r.steps || []).map((s, i) => ({
-      '@type': 'HowToStep', position: i + 1, text: s,
-      ...(url ? { url: `${url}#step-${i + 1}` } : {}),
-    })),
+    recipeInstructions: (r.steps || []).map((s, i) => ({ '@type': 'HowToStep', position: i + 1, text: s })),
   };
 }
 
@@ -496,7 +369,7 @@ function breadcrumbJsonLd(items) {
     '@type': 'BreadcrumbList',
     itemListElement: items.map((it, i) => ({
       '@type': 'ListItem', position: i + 1, name: it.name,
-      item: absUrl(it.href) || undefined,
+      item: site.url ? site.url.replace(/\/$/, '') + '/' + it.href : undefined,
     })),
   };
 }
@@ -511,8 +384,8 @@ function galleryThumbs(r) {
   if (!extra.length) return '';
   const all = [{ src: heroImage(r), alt: r.imageAlt || r.title }, ...extra.map((g) => ({ src: g.src, alt: g.alt || r.title }))];
   return `  <div class="recipe-gallery" role="group" aria-label="Снимки на рецептата">
-${all.map((g, i) => `    <button type="button" class="gallery-thumb${i === 0 ? ' active' : ''}" data-src="${esc(g.src)}" data-srcset="${esc(webpSrcset(g.src))}" data-alt="${esc(g.alt)}" aria-label="Снимка ${i + 1} от ${all.length}: ${esc(g.alt)}"${i === 0 ? ' aria-pressed="true"' : ' aria-pressed="false"'}>
-      ${pictureTag(g.src, { alt: '', sizes: '84px', width: 160, height: 120 })}
+${all.map((g, i) => `    <button type="button" class="gallery-thumb${i === 0 ? ' active' : ''}" data-src="${esc(g.src)}" data-alt="${esc(g.alt)}" aria-label="Снимка ${i + 1} от ${all.length}: ${esc(g.alt)}"${i === 0 ? ' aria-pressed="true"' : ' aria-pressed="false"'}>
+      <img src="${esc(g.src)}" alt="" loading="lazy" decoding="async" width="160" height="120">
     </button>`).join('\n')}
   </div>
 `;
@@ -520,17 +393,15 @@ ${all.map((g, i) => `    <button type="button" class="gallery-thumb${i === 0 ? '
 
 function recipePage(r) {
   const related = relatedRecipes(r);
-  const body = `<article class="recipe">
-<div class="page-header" style="padding-bottom:0;">
+  const body = `<div class="page-header" style="padding-bottom:0;">
   <nav class="breadcrumb" aria-label="Навигационен път"><a href="index.html">Начало</a> / <a href="recipes.html">Рецепти</a> / ${esc(r.cardTitle || r.title)}</nav>
   <h1 class="display">${esc(r.title)}</h1>
   <p>${esc(r.lead || r.excerpt)}</p>
-  <p class="recipe-dateline"><time datetime="${esc(r.date)}">${esc(formatDate(r.date))}</time>${hasOwnPhoto(r) ? ' · <span>Снимките са от нашата кухня</span>' : ''}</p>
 </div>
 
 <div class="recipe-hero">
   <div class="recipe-hero-img">
-    ${pictureTag(heroImage(r), { alt: r.imageAlt || r.title, sizes: HERO_SIZES, width: 1400, height: 600, eager: true, extra: ' data-gallery-main' })}
+    <img src="${esc(heroImage(r))}"${imgClass(heroImage(r))} alt="${esc(r.imageAlt || r.title)}" width="1400" height="600" fetchpriority="high" decoding="async" data-gallery-main>
   </div>
 ${galleryThumbs(r)}
 
@@ -580,9 +451,9 @@ ${ingredientItems(r)}
         </div>
         <h4>Начин на приготвяне</h4>
       </div>
-      <ol class="method-list">
-${(r.steps || []).map((s, i) => `        <li id="step-${i + 1}">${esc(s)}</li>`).join('\n')}
-      </ol>
+      <ul class="method-list">
+${(r.steps || []).map((s) => `        <li>${esc(s)}</li>`).join('\n')}
+      </ul>
     </div>
   </div>
 ${r.note ? `
@@ -614,7 +485,6 @@ ${r.why.map((w) => `    <div>
     </div>`).join('\n')}
   </div>
 </section>` : ''}
-</article>
 ${related.length ? `
 <section class="section" style="padding-top:20px;">
   <div class="section-head">
@@ -623,7 +493,7 @@ ${related.length ? `
     <div class="divider"></div>
   </div>
   <div class="grid">
-${related.map((x) => recipeCard(x)).join('\n')}
+${related.map(recipeCard).join('\n')}
   </div>
 </section>` : ''}`;
 
@@ -632,9 +502,6 @@ ${related.map((x) => recipeCard(x)).join('\n')}
     description: r.lead || r.excerpt,
     canonical: recipeHref(r),
     image: r.hero || r.image,
-    imageAlt: r.imageAlt || r.title,
-    type: 'article',
-    published: r.date,
     active: '',
     body,
     jsonld: [
@@ -653,7 +520,7 @@ ${related.map((x) => recipeCard(x)).join('\n')}
    ========================================================================== */
 
 const PAGES = [
-  { file: 'index.html', title: site.name, description: site.description, active: 'index.html', image: (recipes.find(hasOwnPhoto) || recipes[0] || {}).image },
+  { file: 'index.html', title: site.name, description: site.description, active: 'index.html', image: recipes[0] && recipes[0].image },
   { file: 'recipes.html', title: 'Всички рецепти', description: 'Всички рецепти на Доказано Вкусно — филтрирай по закуска, обяд, вечеря или десерт.', active: 'recipes.html' },
   { file: 'salads.html', title: 'Салати', description: 'Хрупкави, освежаващи салати за всеки ден — самостоятелно или като допълнение.', active: 'salads.html' },
   { file: 'mains.html', title: 'Основни ястия', description: 'Засищащи основни ястия с ясни стъпки и точни съставки.', active: 'mains.html' },
@@ -664,13 +531,13 @@ const PAGES = [
   { file: 'healthy.html', title: 'Полезно', description: 'Кратки статии за храните — какви витамини съдържат и как помагат на тялото.', active: 'healthy.html' },
   { file: 'about.html', title: 'За нас', description: 'Защо създадохме Доказано Вкусно и какви принципи следваме.', active: '' },
   { file: 'contact.html', title: 'Контакти', description: 'Свържи се с нас — въпроси, идеи за рецепти и предложения.', active: '' },
-  { file: 'search.html', title: 'Търсене', description: 'Търси рецепта по име, съставка или категория.', active: '', robots: 'noindex, follow', sitemap: false },
-  { file: 'shopping-list.html', title: 'Пазарски списък', description: 'Избери рецепти и получи автоматично събран списък за пазаруване.', active: '', showCta: false, robots: 'noindex, follow', sitemap: false },
+  { file: 'search.html', title: 'Търсене', description: 'Търси рецепта по име, съставка или категория.', active: '' },
+  { file: 'shopping-list.html', title: 'Пазарски списък', description: 'Избери рецепти и получи автоматично събран списък за пазаруване.', active: '', showCta: false },
   { file: 'facts-banana.html', title: '10 факта за банана', description: 'Какви витамини и минерали съдържа бананът и как точно помага на тялото ти.', active: 'healthy.html' },
   { file: 'facts-almonds.html', title: '10 факта за бадемите', description: 'Какви витамини и минерали съдържат бадемите и защо са добра закуска.', active: 'healthy.html' },
   { file: 'facts-walnuts.html', title: '10 факта за орехите', description: 'Какви витамини и минерали съдържат орехите и как помагат на мозъка и сърцето.', active: 'healthy.html' },
   { file: 'privacy.html', title: 'Политика за поверителност', description: 'Какви данни събира сайтът Доказано Вкусно, как се използват бисквитките и какви са правата ти.', active: '' },
-  { file: '404.html', title: 'Страницата не е намерена', description: 'Тази страница не съществува или е преместена.', active: '', showCta: false, sitemap: false, robots: 'noindex' },
+  { file: '404.html', title: 'Страницата не е намерена', description: 'Тази страница не съществува или е преместена.', active: '', showCta: false, sitemap: false },
   { file: 'facts-iron.html', title: 'Храни, богати на желязо', description: 'Кои животински и растителни храни съдържат най-много желязо (мг на 100 г) и как да го усвояваш по-добре.', active: 'healthy.html' },
 ];
 
@@ -713,17 +580,10 @@ function buildAdsTxt() {
   write('ads.txt', `google.com, ${pub}, DIRECT, f08c47fec0942fa0\n`);
 }
 
-/** Рецептите от една категория (страница) — за ItemList и за датата в sitemap-а. */
-function pageRecipes(file) {
-  if (file === 'recipes.html') return recipes;
-  const cat = site.categories.find((c) => `${c.slug}.html` === file);
-  return cat ? recipes.filter((r) => (r.categories || []).includes(cat.slug)) : [];
-}
-
 function buildSitemap() {
-  // Без зададен адрес sitemap-ът е безсмислен (адресите в него трябва да са
+  // Без зададен домейн sitemap-ът е безсмислен (адресите в него трябва да са
   // пълни). Трием и стар файл, за да не остане да сочи към несъществуващ адрес.
-  if (!BASE) {
+  if (!site.url) {
     for (const f of ['sitemap.xml', 'robots.txt']) {
       const full = path.join(ROOT, f);
       if (fs.existsSync(full)) {
@@ -733,79 +593,42 @@ function buildSitemap() {
     }
     return;
   }
-  const newest = (list) => list.map((r) => r.date).filter(Boolean).sort().pop();
+  const base = site.url.replace(/\/$/, '');
   const urls = [
-    ...PAGES.filter((p) => p.sitemap !== false).map((p) => ({
-      loc: absUrl(p.file),
-      lastmod: p.file === 'index.html' ? newest(recipes) : newest(pageRecipes(p.file)),
-      images: [],
-    })),
-    ...recipes.map((r) => ({
-      loc: absUrl(recipeHref(r)),
-      lastmod: r.date,
-      images: [r.image, ...galleryImages(r).map((g) => g.src)].filter((src) => src && /^images\//.test(src)).map(absUrl),
-    })),
+    ...PAGES.filter((p) => p.sitemap !== false).map((p) => ({ loc: p.file === 'index.html' ? '' : p.file, pri: p.file === 'index.html' ? '1.0' : '0.7' })),
+    ...recipes.map((r) => ({ loc: recipeHref(r), pri: '0.9', lastmod: r.date })),
   ];
   write('sitemap.xml',
-    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n` +
-    urls.map((u) => `  <url><loc>${esc(u.loc)}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}` +
-      u.images.map((i) => `<image:image><image:loc>${esc(i)}</image:loc></image:image>`).join('') + `</url>`).join('\n') +
+    `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n` +
+    urls.map((u) => `  <url><loc>${base}/${u.loc}</loc>${u.lastmod ? `<lastmod>${u.lastmod}</lastmod>` : ''}<priority>${u.pri}</priority></url>`).join('\n') +
     `\n</urlset>\n`);
-  write('robots.txt', `User-agent: *\nAllow: /\nDisallow: /admin.html\n\nSitemap: ${BASE}/sitemap.xml\n`);
+  write('robots.txt', `User-agent: *\nAllow: /\n\nSitemap: ${base}/sitemap.xml\n`);
 }
 
-/** Манифест — сайтът може да се добави на началния екран на телефона като приложение. */
-function buildManifest() {
-  write('manifest.webmanifest', JSON.stringify({
-    name: site.name,
-    short_name: site.name,
-    description: site.description,
-    lang: site.lang,
-    start_url: './',
-    scope: './',
-    display: 'standalone',
-    background_color: '#F6F1E6',
-    theme_color: '#2F4A3B',
-    icons: [
-      { src: 'images/icon-192.png', sizes: '192x192', type: 'image/png' },
-      { src: 'images/icon-512.png', sizes: '512x512', type: 'image/png' },
-      { src: 'images/icon-512-maskable.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    ],
-  }, null, 2) + '\n');
-}
-
-async function build() {
+function build() {
   const written = [];
 
-  await buildImageVariants();
   buildDataFile();
   written.push('assets/recipes-data.js');
 
   for (const p of PAGES) {
     const raw = read(path.join('content', p.file));
     const body = expandPlaceholders(raw);
-    const jsonld = [];
-    if (p.file === 'index.html') {
-      jsonld.push({
-        '@context': 'https://schema.org', '@type': 'WebSite',
-        name: site.name, description: site.description, inLanguage: site.lang,
-        ...(BASE ? {
-          url: `${BASE}/`,
-          potentialAction: {
-            '@type': 'SearchAction',
-            target: `${BASE}/search.html?q={search_term_string}`,
-            'query-input': 'required name=search_term_string',
-          },
-        } : {}),
-      });
-      if (BASE) {
-        jsonld.push({
-          '@context': 'https://schema.org', '@type': 'Organization',
-          name: site.name, url: `${BASE}/`, logo: `${BASE}/images/icon-512.png`,
-        });
-      }
-    }
-    jsonld.push(itemListJsonLd(pageRecipes(p.file)));
+    // SearchAction изисква пълен адрес, затова го добавяме само когато има домейн
+    const jsonld = p.file === 'index.html'
+      ? [{
+          '@context': 'https://schema.org', '@type': 'WebSite',
+          name: site.name, description: site.description, inLanguage: site.lang,
+          ...(site.url ? {
+            url: site.url,
+            potentialAction: {
+              '@type': 'SearchAction',
+              target: `${site.url.replace(/\/$/, '')}/search.html?q={search_term_string}`,
+              'query-input': 'required name=search_term_string',
+            },
+          } : {}),
+        }]
+      : [];
     write(p.file, page({ ...p, body, jsonld, canonical: p.file }));
     written.push(p.file);
   }
@@ -817,9 +640,7 @@ async function build() {
 
   buildSitemap();
   buildAdsTxt();
-  buildManifest();
-  written.push('manifest.webmanifest');
-  if (BASE) written.push('sitemap.xml', 'robots.txt');
+  if (site.url) written.push('sitemap.xml', 'robots.txt');
 
   // изчистваме страници на изтрити рецепти
   const valid = new Set(recipes.map(recipeHref));
@@ -833,4 +654,4 @@ async function build() {
   console.log(`✓ Генерирани ${written.length} файла (${recipes.length} рецепти, ${articles.length} статии)`);
 }
 
-build().catch((e) => { console.error(e); process.exit(1); });
+build();
