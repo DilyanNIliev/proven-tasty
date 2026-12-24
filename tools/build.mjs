@@ -391,6 +391,18 @@ ${all.map((g, i) => `    <button type="button" class="gallery-thumb${i === 0 ? '
 `;
 }
 
+function galleryArrows(r) {
+  const count = galleryImages(r).length + 1;
+  if (count < 2) return '';
+  const arrow = (dir, label, path) => `    <button type="button" class="gallery-arrow gallery-${dir}" data-gallery-step="${dir === 'prev' ? -1 : 1}" aria-label="${label}">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${path}"/></svg>
+    </button>
+`;
+  return arrow('prev', 'Предишна снимка', 'M15 18l-6-6 6-6') + arrow('next', 'Следваща снимка', 'M9 18l6-6-6-6') +
+    `    <span class="gallery-count" aria-hidden="true"><span data-gallery-index>1</span> / ${count}</span>
+`;
+}
+
 function recipePage(r) {
   const related = relatedRecipes(r);
   const body = `<div class="page-header" style="padding-bottom:0;">
@@ -402,7 +414,7 @@ function recipePage(r) {
 <div class="recipe-hero">
   <div class="recipe-hero-img">
     <img src="${esc(heroImage(r))}"${imgClass(heroImage(r))} alt="${esc(r.imageAlt || r.title)}" width="1400" height="600" fetchpriority="high" decoding="async" data-gallery-main>
-  </div>
+${galleryArrows(r)}  </div>
 ${galleryThumbs(r)}
 
   <div class="recipe-actions">
