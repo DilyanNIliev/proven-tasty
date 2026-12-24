@@ -404,22 +404,45 @@
     });
   }
 
-  /* Галерия на рецептата: миниатюрите сменят голямата снимка */
+  /* Галерия на рецептата: миниатюри, стрелки и плъзгане сменят голямата снимка */
   function initGallery() {
     var main = document.querySelector('[data-gallery-main]');
-    var thumbs = document.querySelectorAll('.gallery-thumb');
+    var thumbs = Array.prototype.slice.call(document.querySelectorAll('.gallery-thumb'));
     if (!main || !thumbs.length) return;
-    thumbs.forEach(function (btn) {
+    var indexEl = document.querySelector('[data-gallery-index]');
+    var current = 0;
+    function show(i) {
+      current = (i + thumbs.length) % thumbs.length;
+      var btn = thumbs[current];
+      main.src = btn.getAttribute('data-src');
+      main.alt = btn.getAttribute('data-alt');
+      main.classList.remove('is-placeholder');
+      thumbs.forEach(function (t) {
+        t.classList.toggle('active', t === btn);
+        t.setAttribute('aria-pressed', t === btn ? 'true' : 'false');
+      });
+      if (indexEl) indexEl.textContent = String(current + 1);
+    }
+    thumbs.forEach(function (btn, i) {
+      btn.addEventListener('click', function () { show(i); });
+    });
+    document.querySelectorAll('[data-gallery-step]').forEach(function (btn) {
       btn.addEventListener('click', function () {
-        main.src = btn.getAttribute('data-src');
-        main.alt = btn.getAttribute('data-alt');
-        main.classList.remove('is-placeholder');
-        thumbs.forEach(function (t) {
-          t.classList.toggle('active', t === btn);
-          t.setAttribute('aria-pressed', t === btn ? 'true' : 'false');
-        });
+        show(current + Number(btn.getAttribute('data-gallery-step')));
       });
     });
+    // Плъзгане с пръст по снимката на телефон
+    var box = main.parentNode, startX = null, startY = 0;
+    box.addEventListener('touchstart', function (e) {
+      startX = e.touches[0].clientX; startY = e.touches[0].clientY;
+    }, { passive: true });
+    box.addEventListener('touchend', function (e) {
+      if (startX === null) return;
+      var dx = e.changedTouches[0].clientX - startX;
+      var dy = e.changedTouches[0].clientY - startY;
+      startX = null;
+      if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) show(current + (dx < 0 ? 1 : -1));
+    }, { passive: true });
   }
 
   function init() {
