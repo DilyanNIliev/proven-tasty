@@ -77,17 +77,34 @@
   <p>Прости, високопротеинови и засищащи ястия — филтрирай по хранене и намери следващото си любимо блюдо.</p>
 
   <div class="filters" role="group" aria-label="Филтър по вид хранене">
-    <button type="button" data-filter="all" class="active" aria-pressed="true">Всички <span class="count">62</span></button>
+    <button type="button" data-filter="all" class="active" aria-pressed="true">Всички <span class="count">63</span></button>
     <button type="button" data-filter="breakfast" aria-pressed="false">Закуска <span class="count">22</span></button>
     <button type="button" data-filter="lunch" aria-pressed="false">Обяд <span class="count">9</span></button>
     <button type="button" data-filter="dinner" aria-pressed="false">Вечеря <span class="count">11</span></button>
     <button type="button" data-filter="salad" aria-pressed="false">Салата <span class="count">3</span></button>
-    <button type="button" data-filter="dessert" aria-pressed="false">Десерт <span class="count">17</span></button>
+    <button type="button" data-filter="dessert" aria-pressed="false">Десерт <span class="count">18</span></button>
   </div>
 </div>
 
 <section class="section" style="padding-top:20px;">
   <div class="grid" id="recipe-grid">
+    <a class="card" data-cat="dessert" href="recipe-pechen-chiizkeik-smetana-sladko.html">
+      <div class="card-img">
+        <span class="card-tag">Десерт</span>
+        <button type="button" class="cart-toggle" data-recipe-id="cheesecakesladko" onclick="toggleCart('cheesecakesladko', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <img src="images/placeholder.svg" class="is-placeholder" alt="Парче печен чийзкейк с бисквитена основа, бял сметанов слой и сладко отгоре" loading="lazy" decoding="async" width="700" height="525">
+      </div>
+      <div class="card-body">
+        <h3 class="display">Печен чийзкейк със сладко</h3>
+        <p>Бисквитена основа с масло, пухкав крем от крема сирене, тънък слой подсладена сметана и любимото ти сладко отгоре.</p>
+        <div class="card-meta">
+          <span>⏱ 4 ч 45 мин</span>
+          <span>🔥 443 ккал</span>
+        </div>
+      </div>
+    </a>
     <a class="card" data-cat="breakfast" href="recipe-mufini-kinoa-shunka-tikvichki.html">
       <div class="card-img">
         <span class="card-tag">Закуска</span>
@@ -1173,7 +1190,7 @@
     © 2026 Доказано Вкусно — Приготвено с грижа за твоето хранене.
   </div>
 </footer>
-<script src="assets/recipes-data.js?v=40e70dd2"></script>
+<script src="assets/recipes-data.js?v=77e284c8"></script>
 <script src="assets/site.js?v=d5316dbc"></script>
 </body>
 </html>
