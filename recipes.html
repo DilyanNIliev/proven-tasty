@@ -77,17 +77,34 @@
   <p>Прости, високопротеинови и засищащи ястия — филтрирай по хранене и намери следващото си любимо блюдо.</p>
 
   <div class="filters" role="group" aria-label="Филтър по вид хранене">
-    <button type="button" data-filter="all" class="active" aria-pressed="true">Всички <span class="count">67</span></button>
+    <button type="button" data-filter="all" class="active" aria-pressed="true">Всички <span class="count">68</span></button>
     <button type="button" data-filter="breakfast" aria-pressed="false">Закуска <span class="count">23</span></button>
     <button type="button" data-filter="lunch" aria-pressed="false">Обяд <span class="count">9</span></button>
     <button type="button" data-filter="dinner" aria-pressed="false">Вечеря <span class="count">11</span></button>
     <button type="button" data-filter="salad" aria-pressed="false">Салата <span class="count">4</span></button>
-    <button type="button" data-filter="dessert" aria-pressed="false">Десерт <span class="count">20</span></button>
+    <button type="button" data-filter="dessert" aria-pressed="false">Десерт <span class="count">21</span></button>
   </div>
 </div>
 
 <section class="section" style="padding-top:20px;">
   <div class="grid" id="recipe-grid">
+    <a class="card" data-cat="dessert" href="recipe-barove-yadki-semena-med.html">
+      <div class="card-img">
+        <span class="card-tag">Барове</span>
+        <button type="button" class="cart-toggle" data-recipe-id="baroveyadkimed" onclick="toggleCart('baroveyadkimed', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <img src="images/placeholder.svg" class="is-placeholder" alt="Печени барове от бадеми, орехи, кашу и семена с мед" loading="lazy" decoding="async" width="700" height="525">
+      </div>
+      <div class="card-body">
+        <h3 class="display">Барове с ядки, семена и мед</h3>
+        <p>Хрупкави барове от три вида ядки и три вида семена, слепени само с мед и изпечени до златисто.</p>
+        <div class="card-meta">
+          <span>⏱ 1 ч 30 мин</span>
+          <span>🔥 240 ккал</span>
+        </div>
+      </div>
+    </a>
     <a class="card" data-cat="salad" href="recipe-salata-pile-yaica-gracko-mlyako.html">
       <div class="card-img">
         <span class="card-tag">Салата</span>
@@ -1258,7 +1275,7 @@
     © 2026 Доказано Вкусно — Приготвено с грижа за твоето хранене.
   </div>
 </footer>
-<script src="assets/recipes-data.js?v=f480fa11"></script>
+<script src="assets/recipes-data.js?v=58c7dd07"></script>
 <script src="assets/site.js?v=d5316dbc"></script>
 </body>
 </html>
