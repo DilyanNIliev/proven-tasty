@@ -77,8 +77,8 @@
   <p>Прости, високопротеинови и засищащи ястия — филтрирай по хранене и намери следващото си любимо блюдо.</p>
 
   <div class="filters" role="group" aria-label="Филтър по вид хранене">
-    <button type="button" data-filter="all" class="active" aria-pressed="true">Всички <span class="count">63</span></button>
-    <button type="button" data-filter="breakfast" aria-pressed="false">Закуска <span class="count">22</span></button>
+    <button type="button" data-filter="all" class="active" aria-pressed="true">Всички <span class="count">64</span></button>
+    <button type="button" data-filter="breakfast" aria-pressed="false">Закуска <span class="count">23</span></button>
     <button type="button" data-filter="lunch" aria-pressed="false">Обяд <span class="count">9</span></button>
     <button type="button" data-filter="dinner" aria-pressed="false">Вечеря <span class="count">11</span></button>
     <button type="button" data-filter="salad" aria-pressed="false">Салата <span class="count">3</span></button>
@@ -88,6 +88,23 @@
 
 <section class="section" style="padding-top:20px;">
   <div class="grid" id="recipe-grid">
+    <a class="card" data-cat="breakfast" href="recipe-proteinov-hlyab-nahut-spanak.html">
+      <div class="card-img">
+        <span class="card-tag">Закуска</span>
+        <button type="button" class="cart-toggle" data-recipe-id="hlyabnahut" onclick="toggleCart('hlyabnahut', event)" aria-label="Добави в пазарския списък" title="Добави в списъка">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        </button>
+        <img src="images/placeholder.svg" class="is-placeholder" alt="Нарязан протеинов хляб с нахут и спанак, покрит със сусам" loading="lazy" decoding="async" width="700" height="525">
+      </div>
+      <div class="card-body">
+        <h3 class="display">Протеинов хляб с нахут и спанак</h3>
+        <p>Солен хляб без пшенично брашно и без месене — нахут, извара, котидж и спанак под хрупкава коричка от семена.</p>
+        <div class="card-meta">
+          <span>⏱ 50 мин</span>
+          <span>🔥 136 ккал</span>
+        </div>
+      </div>
+    </a>
     <a class="card" data-cat="dessert" href="recipe-pechen-chiizkeik-smetana-sladko.html">
       <div class="card-img">
         <span class="card-tag">Десерт</span>
@@ -1190,7 +1207,7 @@
     © 2026 Доказано Вкусно — Приготвено с грижа за твоето хранене.
   </div>
 </footer>
-<script src="assets/recipes-data.js?v=77e284c8"></script>
+<script src="assets/recipes-data.js?v=3e00fb32"></script>
 <script src="assets/site.js?v=d5316dbc"></script>
 </body>
 </html>
